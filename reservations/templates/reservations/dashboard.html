@@ -1,0 +1,37 @@
+{% extends "reservations/base.html" %}
+{% block title %}Dashboard · RuangUNIB{% endblock %}
+{% block content %}
+<h2 style="margin-top:0;color:#162B49;">Dashboard {% if user.is_pengelola %}Pengelola Ruang{% else %}Mahasiswa{% endif %}</h2>
+<div class="grid-4">
+  <div class="kpi"><div class="num">{{ stats.total }}</div><div class="lbl">Total Reservasi</div></div>
+  <div class="kpi" style="border-left-color:#B45309;"><div class="num">{{ stats.pending }}</div><div class="lbl">Menunggu Persetujuan</div></div>
+  <div class="kpi" style="border-left-color:#15803D;"><div class="num">{{ stats.approved }}</div><div class="lbl">Disetujui</div></div>
+  <div class="kpi" style="border-left-color:#162B49;"><div class="num">{{ active_rooms }}</div><div class="lbl">Ruangan Aktif</div></div>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h3 style="margin:0;">Antrean Menunggu Persetujuan</h3>
+    <a class="btn" href="{% url 'reservation_create' %}">+ Ajukan Reservasi</a>
+  </div>
+  {% if pending_queue %}
+    <table style="margin-top:0.8rem;">
+      <thead><tr><th>Kegiatan</th><th>Ruang</th><th>Pemohon</th><th>Waktu</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for r in pending_queue %}
+        <tr>
+          <td>{{ r.title }}</td>
+          <td>{{ r.room.code }}</td>
+          <td>{{ r.requester.display_name }}</td>
+          <td>{{ r.start_time|date:"d M Y H:i" }} – {{ r.end_time|date:"H:i" }}</td>
+          <td><span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span></td>
+          <td><a href="{% url 'reservation_detail' r.id %}">Detail</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Tidak ada permohonan yang menunggu persetujuan.</p>
+  {% endif %}
+</div>
+{% endblock %}

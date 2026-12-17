@@ -1,0 +1,13 @@
+{% extends "reservations/base.html" %}
+{% block title %}Daftar Akun · RuangUNIB{% endblock %}
+{% block content %}
+<div class="card" style="max-width:480px;margin:1.5rem auto;">
+  <h2 style="margin-top:0;color:#162B49;">Registrasi Akun Mahasiswa</h2>
+  <p class="muted">Semua registrasi publik otomatis berperan <strong>Mahasiswa</strong>.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn" style="width:100%;">Buat Akun</button>
+  </form>
+</div>
+{% endblock %}

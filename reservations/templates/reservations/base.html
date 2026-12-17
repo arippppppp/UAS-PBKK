@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}RuangUNIB{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <header class="topbar-wrap">
+    <nav class="topbar">
+      <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M9 16l2 2 4-4"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">RuangUNIB</span>
+          <span class="brand-sub">Reservasi Ruang Kampus</span>
+        </span>
+      </a>
+
+      <div class="nav-right">
+        {% if user.is_authenticated %}
+          <div class="nav-links">
+            <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="{% url 'room_list' %}" class="nav-link {% if 'room' in request.resolver_match.url_name|default:'' %}active{% endif %}">Ruangan</a>
+            <a href="{% url 'reservation_list' %}" class="nav-link {% if request.resolver_match.url_name == 'reservation_list' or request.resolver_match.url_name == 'reservation_detail' or request.resolver_match.url_name == 'reservation_edit' %}active{% endif %}">Reservasi</a>
+            <a href="{% url 'reservation_create' %}" class="nav-cta {% if request.resolver_match.url_name == 'reservation_create' %}active{% endif %}">+ Ajukan</a>
+          </div>
+
+          <div class="nav-divider"></div>
+
+          <div class="user-menu">
+            <div class="user-chip">
+              <span class="user-avatar">{{ user.display_name|slice:":1"|upper }}</span>
+              <span class="user-meta">
+                <span class="user-name">{{ user.display_name }}</span>
+                <span class="user-role">{{ user.get_role_display }}</span>
+              </span>
+            </div>
+            <form action="{% url 'logout' %}" method="post" class="logout-form">
+              {% csrf_token %}
+              <button type="submit" class="btn-logout">Keluar</button>
+            </form>
+          </div>
+        {% else %}
+          <div class="nav-links">
+            <a href="{% url 'login' %}" class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}">Masuk</a>
+            <a href="{% url 'register' %}" class="nav-cta {% if request.resolver_match.url_name == 'register' %}active{% endif %}">Daftar</a>
+          </div>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <span>RuangUNIB &middot; Sistem Reservasi Ruang Kampus Berbasis Django</span>
+  </footer>
+</body>
+</html>

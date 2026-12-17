@@ -1,0 +1,58 @@
+{% extends "reservations/base.html" %}
+{% block title %}Detail Reservasi · RuangUNIB{% endblock %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+    <h2 style="margin:0;">{{ reservation.title }}</h2>
+    <span class="badge badge-{{ reservation.status }}">{{ reservation.get_status_display }}</span>
+  </div>
+  <p class="muted">Ruang: <strong>{{ reservation.room }}</strong> · Pemohon: <strong>{{ reservation.requester.display_name }}</strong> · Peserta: <strong>{{ reservation.participant_count }}</strong></p>
+  <p><strong>Jadwal:</strong> {{ reservation.start_time|date:"d M Y H:i" }} s.d. {{ reservation.end_time|date:"H:i" }}</p>
+  <p><strong>Keperluan:</strong> {{ reservation.purpose|default:"-" }}</p>
+  {% if reservation.review_note %}
+    <div class="alert alert-info"><strong>Catatan Pengelola ({{ reservation.reviewer.display_name|default:"Sistem" }}):</strong> {{ reservation.review_note }}</div>
+  {% endif %}
+
+  <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.8rem;">
+    {% if reservation.status == "PENDING" %}
+      <a href="{% url 'reservation_edit' reservation.id %}" class="btn btn-secondary">Ubah Pengajuan</a>
+    {% endif %}
+    {% if reservation.status == "PENDING" or reservation.status == "APPROVED" %}
+      <form method="post" action="{% url 'reservation_cancel' reservation.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Batalkan Reservasi</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if review_form %}
+<div class="card" style="border-left:4px solid #0F766E;">
+  <h3 style="margin-top:0;">Keputusan Pengelola</h3>
+  <form method="post" action="{% url 'reservation_review' reservation.id %}">
+    {% csrf_token %}
+    {{ review_form.as_p }}
+    <button type="submit" class="btn">Simpan Keputusan</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3 style="margin-top:0;">Jejak Audit (AuditLog)</h3>
+  <table>
+    <thead><tr><th>Waktu</th><th>Aktor</th><th>Perubahan Status</th><th>Catatan</th></tr></thead>
+    <tbody>
+    {% for log in audit_logs %}
+      <tr>
+        <td>{{ log.timestamp|date:"d M Y H:i:s" }}</td>
+        <td>{{ log.actor.display_name|default:"Sistem" }}</td>
+        <td>{{ log.previous_status|default:"NEW" }} → <strong>{{ log.new_status }}</strong></td>
+        <td>{{ log.note }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="muted">Belum ada catatan audit.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "reservations/base.html" %}
+{% block title %}{{ mode }} Reservasi · RuangUNIB{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px;margin:0 auto;">
+  <h2 style="margin-top:0;">{{ mode }} Reservasi Ruang</h2>
+  <p class="muted">Jam operasional: 07:00 – 21:00. Durasi: 30 menit – 6 jam. Sistem otomatis memeriksa bentrok & memberi saran alternatif.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn">Simpan & Periksa Ketersediaan</button>
+    <a href="{% url 'reservation_list' %}" class="btn btn-secondary">Batal</a>
+  </form>
+
+  {% if conflicts %}
+  <div class="rec-box">
+    <h3 style="margin-top:0;color:#92400E;">Jadwal Bentrok Terdeteksi ({{ conflicts|length }} jadwal)</h3>
+    <ul>
+      {% for c in conflicts %}
+        <li><strong>{{ c.title }}</strong> — {{ c.start_time|date:"d M Y H:i" }} s.d. {{ c.end_time|date:"H:i" }} (APPROVED)</li>
+      {% endfor %}
+    </ul>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <strong>Rekomendasi Ruangan Alternatif (Best-Fit):</strong>
+        <ul>
+          {% for r in alt_rooms %}
+            <li>{{ r.code }} — {{ r.name }} (Kap. {{ r.capacity }})</li>
+          {% empty %}
+            <li class="muted">Tidak ada ruangan kosong lain dengan kapasitas mencukupi.</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <strong>Rekomendasi Slot Waktu Alternatif:</strong>
+        <ul>
+          {% for s, e in alt_slots %}
+            <li>{{ s|date:"d M Y H:i" }} – {{ e|date:"H:i" }}</li>
+          {% empty %}
+            <li class="muted">Tidak ada slot kosong lain di hari tersebut.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

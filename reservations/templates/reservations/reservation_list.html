@@ -1,0 +1,37 @@
+{% extends "reservations/base.html" %}
+{% block title %}Daftar Reservasi · RuangUNIB{% endblock %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+    <h2 style="margin:0;">Daftar Reservasi</h2>
+    <a class="btn" href="{% url 'reservation_create' %}">+ Ajukan Baru</a>
+  </div>
+  <form method="get" style="display:flex;gap:0.5rem;margin:0.8rem 0;max-width:340px;">
+    <select name="status">
+      <option value="">Semua Status</option>
+      {% for val, lbl in status_choices %}
+        <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ lbl }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+  </form>
+  <table>
+    <thead><tr><th>Kegiatan</th><th>Ruang</th><th>Pemohon</th><th>Jadwal</th><th>Peserta</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in reservations %}
+      <tr>
+        <td><strong>{{ r.title }}</strong></td>
+        <td>{{ r.room.code }}</td>
+        <td>{{ r.requester.display_name }}</td>
+        <td>{{ r.start_time|date:"d M Y H:i" }} – {{ r.end_time|date:"H:i" }}</td>
+        <td>{{ r.participant_count }}</td>
+        <td><span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span></td>
+        <td><a href="{% url 'reservation_detail' r.id %}">Lihat</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="muted">Belum ada data reservasi.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

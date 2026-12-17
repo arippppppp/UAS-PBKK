@@ -1,0 +1,13 @@
+{% extends "reservations/base.html" %}
+{% block title %}Konfirmasi Hapus · RuangUNIB{% endblock %}
+{% block content %}
+<div class="card" style="max-width:500px;margin:2rem auto;">
+  <h2>Konfirmasi Hapus {{ type_label }}</h2>
+  <p>Apakah Anda yakin ingin menghapus <strong>{{ object }}</strong>? Jika sudah memiliki riwayat reservasi, ruangan akan dinonaktifkan secara aman.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+    <a href="{% url 'room_list' %}" class="btn btn-secondary">Batal</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "reservations/base.html" %}
+{% block title %}Daftar Ruangan · RuangUNIB{% endblock %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+    <h2 style="margin:0;">Daftar Ruangan</h2>
+    {% if user.is_pengelola %}
+      <a class="btn" href="{% url 'room_create' %}">+ Tambah Ruangan</a>
+    {% endif %}
+  </div>
+  <form method="get" style="display:flex;gap:0.5rem;margin:0.9rem 0;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Cari kode, nama, atau gedung...">
+    <button type="submit" class="btn btn-secondary">Cari</button>
+  </form>
+  <table>
+    <thead><tr><th>Kode</th><th>Nama</th><th>Gedung</th><th>Kapasitas</th><th>Status</th>{% if user.is_pengelola %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for room in rooms %}
+      <tr>
+        <td><strong>{{ room.code }}</strong></td>
+        <td>{{ room.name }}<br><span class="muted">{{ room.facilities }}</span></td>
+        <td>{{ room.building }}</td>
+        <td>{{ room.capacity }} orang</td>
+        <td>{% if room.is_active %}<span class="badge badge-APPROVED">Aktif</span>{% else %}<span class="badge badge-CANCELLED">Nonaktif</span>{% endif %}</td>
+        {% if user.is_pengelola %}
+          <td>
+            <a href="{% url 'room_edit' room.id %}">Ubah</a> |
+            <a href="{% url 'room_delete' room.id %}" style="color:#B91C1C;">Hapus</a>
+          </td>
+        {% endif %}
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="muted">Belum ada ruangan terdaftar.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
